@@ -1,3 +1,4 @@
+// admin-login.js
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
@@ -6,20 +7,23 @@ const db = require('./database');
 const router = express.Router();
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-in-production';
 
-// Middleware для проверки существования таблицы admin_users
+// Middleware: проверка существования таблицы admin_users
 const ensureAdminTableExists = (req, res, next) => {
-  db.get("SELECT name FROM sqlite_master WHERE type='table' AND name='admin_users'", (err, row) => {
-    if (err) {
-      return res.status(500).json({ message: 'Ошибка базы данных' });
-    }
+  try {
+    const row = db
+      .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='admin_users'")
+      .get();
     if (!row) {
       return res.status(500).json({ message: 'Таблица администраторов не создана' });
     }
     next();
-  });
+  } catch (err) {
+    console.error('ensureAdminTableExists error:', err);
+    return res.status(500).json({ message: 'Ошибка базы данных' });
+  }
 };
 
-// Регистрация нового администратора (для первоначальной настройки)
+// Регистрация администратора
 router.post('/register', ensureAdminTableExists, async (req, res) => {
   try {
     const { username, password, role = 'admin' } = req.body;
@@ -28,51 +32,32 @@ router.post('/register', ensureAdminTableExists, async (req, res) => {
       return res.status(400).json({ message: 'Логин и пароль обязательны' });
     }
 
-    // Проверка, существует ли уже пользователь
-    db.get('SELECT id FROM admin_users WHERE username = ?', [username], async (err, existingUser) => {
-      if (err) {
-        return res.status(500).json({ message: 'Ошибка базы данных' });
-      }
+    const existingUser = db
+      .prepare('SELECT id FROM admin_users WHERE username = ?')
+      .get(username);
 
-      if (existingUser) {
-        return res.status(400).json({ message: 'Пользователь с таким логином уже существует' });
-      }
+    if (existingUser) {
+      return res.status(400).json({ message: 'Пользователь с таким логином уже существует' });
+    }
 
-      // Хеширование пароля
-      const saltRounds = 10;
-      const hashedPassword = await bcrypt.hash(password, saltRounds);
+    const hashedPassword = await bcrypt.hash(password, 10);
 
-      // Создание нового администратора
-      db.run(
-        'INSERT INTO admin_users (username, password, role) VALUES (?, ?, ?)',
-        [username, hashedPassword, role],
-        function(err) {
-          if (err) {
-            return res.status(500).json({ message: 'Ошибка создания пользователя' });
-          }
+    const info = db
+      .prepare('INSERT INTO admin_users (username, password, role) VALUES (?, ?, ?)')
+      .run(username, hashedPassword, role);
 
-          // Создание JWT токена
-          const token = jwt.sign(
-            { 
-              userId: this.lastID, 
-              username, 
-              role 
-            },
-            JWT_SECRET,
-            { expiresIn: '24h' }
-          );
+    const userId = info.lastInsertRowid;
 
-          res.json({
-            message: 'Администратор успешно создан',
-            user: { 
-              id: this.lastID, 
-              username, 
-              role 
-            },
-            token
-          });
-        }
-      );
+    const token = jwt.sign(
+      { userId, username, role },
+      JWT_SECRET,
+      { expiresIn: '24h' }
+    );
+
+    res.json({
+      message: 'Администратор успешно создан',
+      user: { id: userId, username, role },
+      token,
     });
   } catch (error) {
     console.error('Ошибка при регистрации администратора:', error);
@@ -83,59 +68,61 @@ router.post('/register', ensureAdminTableExists, async (req, res) => {
 // Вход администратора
 router.post('/login', ensureAdminTableExists, async (req, res) => {
   try {
-    const { username, password } = req.body;
+    console.log('=== /login START ===');
+    console.log('content-type:', req.headers['content-type']);
+    console.log('body type:', typeof req.body);
+    console.log('body:', req.body);
+    console.log('has username:', !!req.body?.username, 'has password:', !!req.body?.password);
+
+    const { username, password } = req.body || {};
 
     if (!username || !password) {
       return res.status(400).json({ message: 'Логин и пароль обязательны' });
     }
 
-    // Поиск администратора в базе данных
-    db.get('SELECT id, username, password, role FROM admin_users WHERE username = ?', [username], async (err, admin) => {
-      if (err) {
-        return res.status(500).json({ message: 'Ошибка базы данных' });
-      }
+    const admin = db
+      .prepare('SELECT id, username, password, role FROM admin_users WHERE username = ?')
+      .get(username);
 
-      if (!admin) {
-        return res.status(401).json({ message: 'Неверный логин или пароль' });
-      }
+    console.log('admin found:', admin ? { id: admin.id, username: admin.username, role: admin.role, pwType: typeof admin.password, pwLen: admin.password?.length } : null);
 
-      // Проверка пароля
-      const isPasswordValid = await bcrypt.compare(password, admin.password);
-      if (!isPasswordValid) {
-        return res.status(401).json({ message: 'Неверный логин или пароль' });
-      }
+    if (!admin) {
+      return res.status(401).json({ message: 'Неверный логин или пароль' });
+    }
 
-      // Создание JWT токена
-      const token = jwt.sign(
-        { 
-          userId: admin.id, 
-          username: admin.username, 
-          role: admin.role 
-        },
-        JWT_SECRET,
-        { expiresIn: '24h' }
-      );
+    console.log('about to bcrypt.compare');
+    const isPasswordValid = await bcrypt.compare(password, admin.password);
+    console.log('bcrypt.compare result:', isPasswordValid);
 
-      res.json({
-        message: 'Успешный вход',
-        user: { 
-          id: admin.id, 
-          username: admin.username, 
-          role: admin.role 
-        },
-        token
-      });
+    if (!isPasswordValid) {
+      return res.status(401).json({ message: 'Неверный логин или пароль' });
+    }
+
+    console.log('about to jwt.sign, JWT_SECRET type:', typeof JWT_SECRET, 'len:', JWT_SECRET?.length);
+    const token = jwt.sign(
+      { userId: admin.id, username: admin.username, role: admin.role },
+      JWT_SECRET,
+      { expiresIn: '24h' }
+    );
+
+    console.log('=== /login SUCCESS ===');
+    res.json({
+      message: 'Успешный вход',
+      user: { id: admin.id, username: admin.username, role: admin.role },
+      token,
     });
   } catch (error) {
-    console.error('Ошибка при входе администратора:', error);
+    console.error('=== /login CATCH ===');
+    console.error('error name:', error.name);
+    console.error('error message:', error.message);
+    console.error('error stack:', error.stack);
     res.status(500).json({ message: 'Внутренняя ошибка сервера' });
   }
 });
 
-// Проверка токена (защищенный маршрут)
+// Проверка токена
 router.get('/verify', (req, res) => {
   const token = req.headers.authorization?.split(' ')[1];
-
   if (!token) {
     return res.status(401).json({ message: 'Токен не предоставлен' });
   }
@@ -144,10 +131,7 @@ router.get('/verify', (req, res) => {
     if (err) {
       return res.status(401).json({ message: 'Недействительный токен' });
     }
-
-    res.json({
-      user: decoded
-    });
+    res.json({ user: decoded });
   });
 });
 
