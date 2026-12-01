@@ -5,6 +5,7 @@ import PriceListGrouped from "@/components/PriceListGrouped";
 import { getProducts } from "@/helpers";
 import { ProductsStruct } from "../../../type";
 import Image from "next/image";
+import { TEXT } from "@/constants/text";
 
 interface PageProps {
   searchParams: Promise<{
@@ -139,10 +140,7 @@ const BukletPage: React.FC<PageProps> = ({ searchParams }) => {
                     <div>
                       <h3 className="text-lg font-semibold text-gray-800 mb-3">Доставка</h3>
                       <ul className="text-gray-600 space-y-1">
-                        <li>• Бесплатная доставка в Москву, Московскую область</li>
-                        <li>• Тулу, Калугу, Липецк</li>
-                        <li>• а так же область</li>
-                        <li>• При определенной сумме заказа</li>
+                        <li>• {TEXT.DELIVERY}</li>
                       </ul>
                     </div>
                     <div>

@@ -2,7 +2,7 @@ import { getProducts } from "@/helpers";
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { ProductsStruct } from "../../type";
-import { CONTACT } from "../constants/text";
+import { CONTACT, TEXT } from "../constants/text";
 
 const InvoicePrint: React.FC = () => {
   const [products, setProducts] = useState<ProductsStruct[]>([]);
@@ -121,7 +121,7 @@ const InvoicePrint: React.FC = () => {
             Ветеринарное свидетельство отправляем по Меркурию.
           </div>
           <div className="text-sm text-gray-600 mb-2">
-            Бесплатная доставка в Москву, Московскую область, Тула(область), Калуга(область), Владимир(область), Нижний новгород(область), при определенной сумме заказа.
+            {TEXT.DELIVERY}
           </div>
           <div className="text-sm text-gray-600 mb-2">
             Дни доставки: пн, вт, чт, пт, сб.

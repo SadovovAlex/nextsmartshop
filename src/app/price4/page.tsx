@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import PriceListGrouped from "@/components/PriceListGrouped";
 import { getProducts } from "@/helpers";
 import { ProductsStruct } from "../../../type";
+import { TEXT } from "@/constants/text";
 
 interface GroupedProduct {
   groupName: string;
@@ -110,11 +111,7 @@ const Price4Page: React.FC<any> = ({ searchParams }) => {
               <div>
                 <h3 className="text-lg font-semibold text-gray-800 mb-3">Доставка</h3>
                 <ul className="text-gray-600 space-y-1">
-                  <li>• Бесплатная доставка в Москву, Московскую область</li>
-                  <li>• Тулу и Тульскую область</li>
-                  <li>• Калугу и Калужскую область</li>
-                  <li>• Липецк и Липецкую область</li>
-                  <li>• При определенной сумме заказа</li>
+                  <li>• {TEXT.DELIVERY}</li>
                 </ul>
               </div>
               <div>
