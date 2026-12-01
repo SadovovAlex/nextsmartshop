@@ -2,6 +2,13 @@
 const express = require('express');
 const cors = require('cors');
 const nodemailer = require('nodemailer');
+
+// ===== ПОДКЛЮЧЕНИЕ БАЗЫ ДАННЫХ (ДО РОУТОВ!) =====
+// Сначала инициализируем БД и создаём таблицы,
+// чтобы admin-login.js мог безопасно обращаться к admin_users
+const db = require('./database');
+
+// ===== МАРШРУТЫ АДМИНИСТРАТОРА (ПОСЛЕ БД) =====
 const adminRoutes = require('./admin-login');
 
 const app = express();
@@ -36,9 +43,6 @@ app.use((req, res, next) => {
   }
   next();
 });
-
-// ===== ПОДКЛЮЧЕНИЕ БАЗЫ ДАННЫХ =====
-const db = require('./database');
 
 // ===== МАРШРУТЫ АДМИНИСТРАТОРА =====
 app.use('/api/auth', adminRoutes);

@@ -13,6 +13,7 @@ const allowCors = (req, res, next) => {
     'http://localhost:3000',
     'http://localhost:3001',
     'http://127.0.0.1:3000',
+    'http://localhost:3002',
     process.env.FRONTEND_URL
   ].filter(Boolean);
 
@@ -36,6 +37,16 @@ router.use(allowCors);
 // ===== ИНИЦИАЛИЗАЦИЯ ДЕФОЛТНОГО АДМИНИСТРАТОРА =====
 const initDefaultAdmin = () => {
   try {
+    // Проверяем существование таблицы admin_users
+    const tableExists = db.prepare(
+      "SELECT name FROM sqlite_master WHERE type='table' AND name='admin_users'"
+    ).get();
+
+    if (!tableExists) {
+      console.error('❌ Таблица admin_users не существует. Проверьте database.js');
+      return false;
+    }
+
     // Проверяем, есть ли администраторы
     const row = db.prepare('SELECT COUNT(*) as count FROM admin_users').get();
     
