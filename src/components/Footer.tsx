@@ -180,6 +180,27 @@ const Footer = () => {
                   </div>
                 </Link>
               </li>
+              <li className="list-none">
+                <Link href="/privacy">
+                  <div className="text-base font-semibold hover:text-orange-500 transition-transform duration-200 transform hover:translate-y-[-2px] text-gray-400">
+                    Политика конфиденциальности
+                  </div>
+                </Link>
+              </li>
+              <li className="list-none">
+                <Link href="/soglasie">
+                  <div className="text-base font-semibold hover:text-orange-500 transition-transform duration-200 transform hover:translate-y-[-2px] text-gray-400">
+                    Согласие на обработку
+                  </div>
+                </Link>
+              </li>
+              <li className="list-none">
+                <Link href="/cookie">
+                  <div className="text-base font-semibold hover:text-orange-500 transition-transform duration-200 transform hover:translate-y-[-2px] text-gray-400">
+                    Cookie
+                  </div>
+                </Link>
+              </li>
             </div>
           </div>
         </div>

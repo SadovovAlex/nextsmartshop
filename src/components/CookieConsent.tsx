@@ -27,18 +27,14 @@ const CookieConsent = () => {
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div className="flex-1">
           <p className="text-sm md:text-base text-gray-700 leading-relaxed">
-            Мы собираем этот чертов куки, как и все. 
-            Это соответствует{" "}
-            <a 
-              href="/privacy-policy.pdf" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              className="text-blue-600 hover:text-blue-800 underline"
-            >
-              Политике
-            </a>. 
-            Продолжая работу с сайтом, Вы даёте согласие на обработку персональных данных.
+            Мы собираем этот чертов куки, как и все, для корректной работы сайта и аналитики. 
+            Подробнее — в{" "}
+            <a href="/cookie" className="text-blue-600 hover:text-blue-800 underline">
+              Политике использования cookie
+            </a>.
           </p>
+          <button onClick={acceptConsent} className="...">Принять</button>
+          <button onClick={() => { localStorage.setItem("cookieConsent", "declined"); setShowConsent(false); }} className="...">Только необходимые</button>
         </div>
         <div className="flex-shrink-0">
           <button
