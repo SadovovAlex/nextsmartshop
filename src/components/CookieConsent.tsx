@@ -33,16 +33,10 @@ const CookieConsent = () => {
               Политике использования cookie
             </a>.
           </p>
-          <button onClick={acceptConsent} className="...">Принять</button>
-          <button onClick={() => { localStorage.setItem("cookieConsent", "declined"); setShowConsent(false); }} className="...">Только необходимые</button>
         </div>
-        <div className="flex-shrink-0">
-          <button
-            onClick={acceptConsent}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition-colors duration-200 whitespace-nowrap"
-          >
-            Ну ОК
-          </button>
+        <div className="flex flex-col sm:flex-row flex-shrink-0 gap-2 sm:gap-3">
+          <button onClick={acceptConsent} className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition-colors duration-200 whitespace-nowrap">Принять</button>
+          <button onClick={() => { localStorage.setItem("cookieConsent", "declined"); setShowConsent(false); }} className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition-colors duration-200 whitespace-nowrap">Только необходимые</button>
         </div>
       </div>
     </div>

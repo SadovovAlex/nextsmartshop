@@ -4,11 +4,11 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { 
-  FiPhone, 
-  FiMail, 
-  FiMapPin, 
-  FiClock, 
+import {
+  FiPhone,
+  FiMail,
+  FiMapPin,
+  FiClock,
   FiTruck,
   FiAward,
   FiChevronRight,
@@ -16,8 +16,10 @@ import {
   FiFileText,
   FiInfo,
   FiShoppingCart,
-  FiFile
+  FiFile, FiShield, FiLock,
 } from "react-icons/fi";
+
+
 import { CONTACT, TEXT, ROUTES } from "@/constants/text";
 import packageJson from '../../package.json';
 
@@ -31,6 +33,9 @@ const Footer = () => {
     { href: ROUTES.ABOUT, label: "О нас", icon: FiInfo },
     { href: ROUTES.CART, label: "Корзина", icon: FiShoppingCart },
     { href: ROUTES.INVOICE, label: "Накладная", icon: FiFile },
+    { href: "/privacy", label: "Политика конфиденциальности", icon: FiShield },
+    { href: "/soglasie", label: "Согласие на обработку", icon: FiLock },
+    { href: "/cookie", label: "Cookie", icon: FiShield },
   ];
 
   // Информационные блоки
@@ -61,7 +66,7 @@ const Footer = () => {
       <div className="border-b border-gray-800">
         <div className="container mx-auto px-4 py-12">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12">
-            
+
             {/* ===== КОЛОНКА 1: ИНФОРМАЦИЯ ===== */}
             <div className="space-y-4">
               <h3 className="text-white font-bold text-lg flex items-center gap-2">
@@ -69,7 +74,7 @@ const Footer = () => {
                 О нас
               </h3>
               <p className="text-sm leading-relaxed text-gray-400">
-                Работаем с розничными магазинами, сетями и продуктовыми рынками. 
+                Работаем с розничными магазинами, сетями и продуктовыми рынками.
                 Предлагаем качественную молочную продукцию по выгодным условиям.
               </p>
               <p className="text-sm leading-relaxed text-gray-400">
@@ -94,7 +99,7 @@ const Footer = () => {
                 <span className="w-1 h-6 bg-orange-500 rounded-full" />
                 Контакты
               </h3>
-              
+
               <div className="space-y-3">
                 {/* Телефон */}
                 <div className="group">
@@ -151,7 +156,7 @@ const Footer = () => {
                 <span className="w-1 h-6 bg-orange-500 rounded-full" />
                 Навигация
               </h3>
-              
+
               <ul className="space-y-2">
                 {navLinks.map((link) => {
                   const Icon = link.icon;
@@ -179,7 +184,7 @@ const Footer = () => {
                 <span className="w-1 h-6 bg-orange-500 rounded-full" />
                 QR-код
               </h3>
-              
+
               <div className="flex flex-col items-center bg-gray-800/50 rounded-2xl p-4 border border-gray-700">
                 <div className="relative w-32 h-32 bg-white rounded-xl p-2 transition-transform duration-300 hover:scale-105">
                   <Image
@@ -202,7 +207,7 @@ const Footer = () => {
             {infoBlocks.map((block, index) => {
               const Icon = block.icon;
               return (
-                <div 
+                <div
                   key={index}
                   className="flex items-start gap-3 p-3 rounded-xl bg-gray-800/30 hover:bg-gray-800/50 transition-colors group"
                 >
@@ -226,14 +231,18 @@ const Footer = () => {
         <div className="container mx-auto px-4 py-4">
           <div className="flex flex-col md:flex-row items-center justify-between gap-3">
             <p className="text-xs text-gray-500">
-              © {currentYear} Рязанская молочная ферма Заокское. 
-              <span className="hidden sm:inline"> Все права защищены.</span>
+              © {currentYear} Рязанская молочная ферма Заокское.{" "}
+              <span className="hidden sm:inline">Все права защищены.</span>
+              {" · "}
+              <Link href="/privacy" className="hover:text-orange-400 transition-colors">
+                Политика конфиденциальности
+              </Link>
             </p>
-            
+
             <div className="flex items-center gap-4 text-xs">
               <span className="text-gray-600">|</span>
               <span className="text-gray-500">
-                Разработка: 
+                Разработка:
                 <a
                   href="#"
                   className="text-gray-400 hover:text-orange-400 transition-colors ml-1"
