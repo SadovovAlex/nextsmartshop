@@ -12,6 +12,8 @@ const db = require('./database');
 const adminRoutes = require('./admin-login');
 
 const app = express();
+
+// 2. PORT теперь читается ПОСЛЕ загрузки .env
 const PORT = process.env.PORT || 3001;
 
 // ===== НАСТРОЙКА CORS =====

@@ -6,6 +6,7 @@ import PriceListGrouped from "@/components/PriceListGrouped";
 import { getProducts } from "@/helpers";
 import { ProductsStruct } from "../../../type";
 import Image from "next/image";
+import { TEXT } from "@/constants/text";
 import Menu from "@/components/Menu";
 import { 
   FiPrinter, 
